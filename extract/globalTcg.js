@@ -12,7 +12,7 @@ global.loadTcgSkillKeyMap = function () {
 	// get the first element that is an object
 	const tmpo = Object.values(tmpf).find(e => typeof e === 'object');
 	tcgSkillKeyMap.DAMAGEVALUEPROP = Object.entries(tmpo['-2060930438']).find(([key, val]) => typeof val === 'number')[0];
-	tcgSkillKeyMap.ELEMENTVALUEPROP = Object.entries(tmpo['476224977']).find(([key, val]) => val.startsWith('GCG'))[0];
+	tcgSkillKeyMap.ELEMENTVALUEPROP = Object.entries(tmpo['476224977']).find(([key, val]) => val.startsWith('GCG_'))[0];
 	tcgSkillKeyMap.FILENAMEPROP = Object.keys(tmpf).find(e => typeof tmpf[e] === 'string');
 	// console.log(tcgSkillKeyMap);
 	if (!tcgSkillKeyMap.DAMAGEVALUEPROP || !tcgSkillKeyMap.ELEMENTVALUEPROP)
@@ -367,4 +367,19 @@ global.getTcgStatusIcon = function (cardid, type) {
 
 	}
 	console.log(`Status type ${type} does not have an image mapped in global.getTcgStatusIcon`);
+}
+
+// goes through entire list of MaterialExcelConfigData and filters any material that has itemUse property
+// and the itemUse prop is an array with an object that has a property of useOp === ITEM_USE_GAIN_GCG_CARD
+// and on that object it has property useParam which is an array whose first element is the id that we want
+global.cardIdToIconMap = {};
+const xmat = getExcel('MaterialExcelConfigData');
+for (const mat of xmat) {
+	if (!mat.itemUse || !Array.isArray(mat.itemUse) || !mat.icon || mat.icon.endsWith("_Golden") || mat.icon.endsWith("_Platinum")) continue;
+	for(const use of mat.itemUse) {
+		if(use.useOp === 'ITEM_USE_GAIN_GCG_CARD' && use.useParam && Array.isArray(use.useParam) && use.useParam.length > 0 && use.useParam[0] !== "") {
+			const cardId = use.useParam[0];
+			cardIdToIconMap[cardId] = mat.icon;
+		}
+	}
 }

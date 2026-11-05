@@ -82,7 +82,11 @@ function collateEnemy(lang) {
 				bossRewardIndex++;
 			}
 
-			if(obj.id === 20020101) { // Eye of the Storm
+			const relationshipRewardPreview = findRelationshipRewardPreview(mon, language);
+			if (relationshipRewardPreview) {
+				data.rewardPreviewId = relationshipRewardPreview.id;
+				data.rewardPreview = relationshipRewardPreview.rewardPreview;
+			} else if(obj.id === 20020101) { // Eye of the Storm
 				// data.rewardPreviewId = 
 				data.rewardPreview = mapRewardList(eyestormreward, language);
 			} else if(obj.id === 21011501) { // Unusual Hilichurl
@@ -230,6 +234,43 @@ function findInvestigation(monId) {
 	const xinvest = getExcel('InvestigationMonsterConfigData');
 	if(noRewardListMonsterMap[monId]) monId = noRewardListMonsterMap[monId];
 	return xinvest.find(i => i.monsterIdList.includes(monId));
+}
+
+// Some monsters do not have an Investigation entry, but their reward preview can still be inferred
+// from the MonsterRelationship tagging and the corresponding RewardPreviewExcelConfigData.desc entry.
+function findRelationshipRewardPreview(monster, language) {
+	if (!monster) return null;
+
+	const xrelationship = getExcel('MonsterRelationshipExcelConfigData');
+	if (!xrelationship || !Array.isArray(xrelationship)) return null;
+
+	const monsterId = monster.id;
+	const describeId = monster.describeId;
+	const relationship = xrelationship.find(rel => {
+		if (!rel || !rel.tagStr) return false;
+		return rel.id === describeId || rel.id === monsterId;
+	});
+
+	if (!relationship || !relationship.tagStr) return null;
+
+	const tagStr = String(relationship.tagStr).trim().toLowerCase();
+	if (!tagStr) return null;
+
+	const matches = xpreview.filter(pre => {
+		if (!pre || !pre.desc) return false;
+		const desc = String(pre.desc).toLowerCase();
+		return desc.includes(tagStr) || desc.includes(tagStr.replace(/\s+/g, ''));
+	});
+
+	if (matches.length === 0) return null;
+
+	const best = matches.find(pre => String(pre.desc).includes('_90级')) || matches[0];
+	if (!best) return null;
+
+	return {
+		id: best.id,
+		rewardPreview: mapRewardList(best.previewItems, language)
+	};
 }
 
 function mapRewardList(rewardlist, language) {

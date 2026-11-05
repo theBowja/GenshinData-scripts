@@ -145,7 +145,7 @@ function collate(lang, doEnemy = false) {
 		}
 
 		// IMAGE
-		const cardface = xcardview.find(e => e.id === obj.id)[propCardFace]; // example: Gcg_CardFace_Char_Avatar_Qin
+		const cardface = cardIdToIconMap[obj.id] || xcardview.find(e => e.id === obj.id)[propCardFace]; // example: Gcg_CardFace_Char_Avatar_Qin
 		const imagebase = cardface.substring(cardface.lastIndexOf('_') + 1); // example: Ganyu
 
 		data.filename_cardface = `UI_${cardface}`;

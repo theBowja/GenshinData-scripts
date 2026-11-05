@@ -18,7 +18,9 @@ const associationToCityId = {
 	ASSOC_FONTAINE: 5,
 	'ASSOC_NATLAN': 6,
 	'ASSOC_NODKRAI': 7,
-	'ASSOC_FATUI': 8
+	'ASSOC_FATUI': 8,
+	'ASSOC_SNEZHNAYA_STAR': 8,
+	'ASSOC_SNEZHNAYA': 8
 }
 
 function collateCharacter(lang) {
