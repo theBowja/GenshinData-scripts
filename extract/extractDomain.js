@@ -132,6 +132,8 @@ function getDomainEntranceTextMapId(englishname, levelConfigMap) {
 		return "UI_DUNGEON_ENTRY_2075";
 	else if(englishname.includes('cast iron') || englishname.includes('chain track') || englishname.includes('severed steel'))
 		return "UI_DUNGEON_ENTRY_2106";
+	else if(englishname.includes('winter\'s breach'))
+		return "UI_DUNGEON_ENTRY_2364";
 	else
 		console.log('no domain entrance mapping found for '+englishname);
 }
